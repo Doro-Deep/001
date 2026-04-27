@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} - 我的个人博客{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 左侧文章内容 -->
+    <div class="col-main">
+        <article class="article-detail">
+            <header class="article-detail-header">
+                <h1 class="article-detail-title">{{ article.title }}</h1>
+                <div class="article-detail-meta">
+                    <span class="meta-item">
+                        <span class="meta-label">分类：</span>
+                        {% if article.category_name %}
+                            <a href="{{ url_for('category_articles', category_id=article.category_id) }}" class="category-link">
+                                {{ article.category_name }}
+                            </a>
+                        {% else %}
+                            未分类
+                        {% endif %}
+                    </span>
+                    <span class="meta-item">
+                        <span class="meta-label">发布时间：</span>
+                        {{ article.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </span>
+                    {% if article.updated_at and article.updated_at != article.created_at %}
+                        <span class="meta-item">
+                            <span class="meta-label">更新时间：</span>
+                            {{ article.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                        </span>
+                    {% endif %}
+                </div>
+            </header>
+            
+            <div class="article-detail-content">
+                {{ article.content|nl2br }}
+            </div>
+            
+            <footer class="article-detail-footer">
+                <a href="{{ url_for('index') }}" class="back-link">← 返回首页</a>
+            </footer>
+        </article>
+    </div>
+
+    <!-- 右侧边栏 -->
+    <div class="col-sidebar">
+        <div class="sidebar-widget">
+            <h3 class="widget-title">文章分类</h3>
+            <ul class="category-list">
+                {% for category in categories %}
+                    <li class="category-item">
+                        <a href="{{ url_for('category_articles', category_id=category.id) }}">
+                            {{ category.name }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="category-item">暂无分类</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="sidebar-widget">
+            <h3 class="widget-title">关于博客</h3>
+            <p class="widget-content">
+                这是一个用Python Flask开发的个人博客系统，适合新手学习使用。
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

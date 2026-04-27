@@ -1,0 +1,167 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}分类管理 - 后台管理{% endblock %}
+
+{% block content %}
+<!-- 后台顶部导航 -->
+<div class="admin-header">
+    <div class="admin-container">
+        <div class="admin-header-left">
+            <h1 class="admin-logo">博客管理后台</h1>
+        </div>
+        <div class="admin-header-right">
+            <span class="admin-user">欢迎，{{ session.username }}</span>
+            <a href="{{ url_for('index') }}" class="admin-nav-link" target="_blank">查看前台</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link">文章管理</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="admin-nav-link" style="background: none; border: none; padding: 0; cursor: pointer;">退出登录</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 后台主要内容 -->
+<div class="admin-main">
+    <div class="admin-container">
+        <!-- 页面标题 -->
+        <div class="admin-page-header">
+            <h2 class="admin-page-title">分类管理</h2>
+        </div>
+
+        <div class="row">
+            <!-- 左侧：添加分类表单 -->
+            <div class="col-form">
+                <div class="admin-form-card">
+                    <h3 class="form-card-title">添加新分类</h3>
+                    <form method="POST" action="{{ url_for('add_category') }}" class="category-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-group">
+                            <label for="name" class="form-label">分类名称 *</label>
+                            <input type="text" id="name" name="name" 
+                                   class="form-input" required
+                                   placeholder="请输入分类名称">
+                        </div>
+                        <div class="form-group">
+                            <label for="description" class="form-label">分类描述</label>
+                            <textarea id="description" name="description" 
+                                      class="form-textarea"
+                                      rows="3"
+                                      placeholder="请输入分类描述（可选）"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                添加分类
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 右侧：分类列表 -->
+            <div class="col-table">
+                <div class="admin-table-container">
+                    {% if categories %}
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 30%;">分类名称</th>
+                                    <th style="width: 40%;">描述</th>
+                                    <th style="width: 30%;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category in categories %}
+                                    <tr>
+                                        <td>{{ category.name }}</td>
+                                        <td>
+                                            {% if category.description %}
+                                                {{ category.description }}
+                                            {% else %}
+                                                <span class="text-muted">暂无描述</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-secondary"
+                                                    onclick="showEditModal({{ category.id }}, {{ category.name|tojson }}, {{ (category.description if category.description else '')|tojson }})">
+                                                编辑
+                                            </button>
+                                            <form method="POST" 
+                                                  action="{{ url_for('delete_category', category_id=category.id) }}"
+                                                  style="display: inline;"
+                                                  onsubmit="return confirm('确定要删除这个分类吗？如果分类下有文章将无法删除。')">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="admin-empty-state">
+                            <p>暂无分类</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑分类的模态框 -->
+<div id="editModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>编辑分类</h3>
+            <span class="modal-close" onclick="closeEditModal()">&times;</span>
+        </div>
+        <form id="editForm" method="POST" class="modal-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" id="editCategoryId" name="category_id">
+            <div class="form-group">
+                <label for="editName" class="form-label">分类名称 *</label>
+                <input type="text" id="editName" name="name" 
+                       class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label for="editDescription" class="form-label">分类描述</label>
+                <textarea id="editDescription" name="description" 
+                          class="form-textarea" rows="3"></textarea>
+            </div>
+            <div class="form-group form-actions">
+                <button type="submit" class="btn btn-primary">保存修改</button>
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// 显示编辑模态框
+function showEditModal(id, name, description) {
+    document.getElementById('editCategoryId').value = id;
+    document.getElementById('editName').value = name;
+    document.getElementById('editDescription').value = description;
+    
+    // 设置表单提交地址
+    var form = document.getElementById('editForm');
+    form.action = '/admin/category/edit/' + id;
+    
+    document.getElementById('editModal').style.display = 'block';
+}
+
+// 关闭编辑模态框
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+
+// 点击模态框外部关闭
+window.onclick = function(event) {
+    var modal = document.getElementById('editModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
