@@ -1,0 +1,17 @@
+# Flask 核心框架
+Flask==3.0.0
+
+# Flask MySQL 数据库连接
+flask-mysqldb==1.0.1
+
+# Werkzeug (密码加密等工具，Flask自带，这里显式列出)
+Werkzeug==3.0.1
+
+# 可选：MySQL 客户端库（Windows系统可能需要）
+# mysqlclient==2.2.0
+
+# 说明：
+# 1. 安装依赖命令：pip install -r requirements.txt
+# 2. 如果安装 flask-mysqldb 失败，可能需要先安装 MySQL 客户端
+#    - Windows: 下载并安装 MySQL Connector/Python
+#    - 或者尝试使用 pip install mysqlclient 代替

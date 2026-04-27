@@ -1,0 +1,82 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}后台管理 - 文章列表{% endblock %}
+
+{% block content %}
+<!-- 后台顶部导航 -->
+<div class="admin-header">
+    <div class="admin-container">
+        <div class="admin-header-left">
+            <h1 class="admin-logo">博客管理后台</h1>
+        </div>
+        <div class="admin-header-right">
+            <span class="admin-user">欢迎，{{ session.username }}</span>
+            <a href="{{ url_for('index') }}" class="admin-nav-link" target="_blank">查看前台</a>
+            <a href="{{ url_for('manage_categories') }}" class="admin-nav-link">分类管理</a>
+            <a href="{{ url_for('admin_logout') }}" class="admin-nav-link">退出登录</a>
+        </div>
+    </div>
+</div>
+
+<!-- 后台主要内容 -->
+<div class="admin-main">
+    <div class="admin-container">
+        <!-- 页面标题和操作按钮 -->
+        <div class="admin-page-header">
+            <h2 class="admin-page-title">文章管理</h2>
+            <a href="{{ url_for('add_article') }}" class="btn btn-primary">
+                + 发布新文章
+            </a>
+        </div>
+
+        <!-- 文章列表 -->
+        <div class="admin-table-container">
+            {% if articles %}
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">标题</th>
+                            <th style="width: 15%;">分类</th>
+                            <th style="width: 20%;">发布时间</th>
+                            <th style="width: 25%;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for article in articles %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('article_detail', article_id=article.id) }}" 
+                                       target="_blank" 
+                                       class="article-title-link">
+                                        {{ article.title }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if article.category_name %}
+                                        {{ article.category_name }}
+                                    {% else %}
+                                        <span class="text-muted">未分类</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ article.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('edit_article', article_id=article.id) }}" 
+                                       class="btn btn-sm btn-secondary">编辑</a>
+                                    <a href="{{ url_for('delete_article', article_id=article.id) }}" 
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('确定要删除这篇文章吗？')">删除</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="admin-empty-state">
+                    <p>暂无文章</p>
+                    <a href="{{ url_for('add_article') }}" class="btn btn-primary">发布第一篇文章</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
