@@ -13,7 +13,10 @@
             <span class="admin-user">欢迎，{{ session.username }}</span>
             <a href="{{ url_for('index') }}" class="admin-nav-link" target="_blank">查看前台</a>
             <a href="{{ url_for('manage_categories') }}" class="admin-nav-link">分类管理</a>
-            <a href="{{ url_for('admin_logout') }}" class="admin-nav-link">退出登录</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="admin-nav-link" style="background: none; border: none; padding: 0; cursor: pointer;">退出登录</button>
+            </form>
         </div>
     </div>
 </div>
@@ -62,9 +65,13 @@
                                 <td>
                                     <a href="{{ url_for('edit_article', article_id=article.id) }}" 
                                        class="btn btn-sm btn-secondary">编辑</a>
-                                    <a href="{{ url_for('delete_article', article_id=article.id) }}" 
-                                       class="btn btn-sm btn-danger"
-                                       onclick="return confirm('确定要删除这篇文章吗？')">删除</a>
+                                    <form method="POST" 
+                                          action="{{ url_for('delete_article', article_id=article.id) }}"
+                                          style="display: inline;"
+                                          onsubmit="return confirm('确定要删除这篇文章吗？')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                    </form>
                                 </td>
                             </tr>
                         {% endfor %}

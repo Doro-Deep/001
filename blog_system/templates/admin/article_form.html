@@ -16,7 +16,10 @@
             <a href="{{ url_for('index') }}" class="admin-nav-link" target="_blank">查看前台</a>
             <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link">文章管理</a>
             <a href="{{ url_for('manage_categories') }}" class="admin-nav-link">分类管理</a>
-            <a href="{{ url_for('admin_logout') }}" class="admin-nav-link">退出登录</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="admin-nav-link" style="background: none; border: none; padding: 0; cursor: pointer;">退出登录</button>
+            </form>
         </div>
     </div>
 </div>
@@ -39,6 +42,7 @@
             <form method="POST" 
                   action="{% if action == 'edit' %}{{ url_for('edit_article', article_id=article.id) }}{% else %}{{ url_for('add_article') }}{% endif %}"
                   class="article-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label for="title" class="form-label">文章标题 *</label>
                     <input type="text" id="title" name="title" 

@@ -4,6 +4,9 @@ Flask==3.0.0
 # Flask MySQL 数据库连接
 flask-mysqldb==1.0.1
 
+# Flask-WTF (表单处理和 CSRF 保护)
+Flask-WTF==1.2.1
+
 # Werkzeug (密码加密等工具，Flask自带，这里显式列出)
 Werkzeug==3.0.1
 

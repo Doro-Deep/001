@@ -34,7 +34,7 @@
             </header>
             
             <div class="article-detail-content">
-                {{ article.content|replace('\n', '<br>')|safe }}
+                {{ article.content|nl2br }}
             </div>
             
             <footer class="article-detail-footer">

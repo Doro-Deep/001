@@ -13,7 +13,10 @@
             <span class="admin-user">欢迎，{{ session.username }}</span>
             <a href="{{ url_for('index') }}" class="admin-nav-link" target="_blank">查看前台</a>
             <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-link">文章管理</a>
-            <a href="{{ url_for('admin_logout') }}" class="admin-nav-link">退出登录</a>
+            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="admin-nav-link" style="background: none; border: none; padding: 0; cursor: pointer;">退出登录</button>
+            </form>
         </div>
     </div>
 </div>
@@ -32,6 +35,7 @@
                 <div class="admin-form-card">
                     <h3 class="form-card-title">添加新分类</h3>
                     <form method="POST" action="{{ url_for('add_category') }}" class="category-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="form-group">
                             <label for="name" class="form-label">分类名称 *</label>
                             <input type="text" id="name" name="name" 
@@ -79,12 +83,16 @@
                                         </td>
                                         <td>
                                             <button class="btn btn-sm btn-secondary"
-                                                    onclick="showEditModal({{ category.id }}, '{{ category.name }}', '{{ category.description if category.description else '' }}')">
+                                                    onclick="showEditModal({{ category.id }}, {{ category.name|tojson }}, {{ (category.description if category.description else '')|tojson }})">
                                                 编辑
                                             </button>
-                                            <a href="{{ url_for('delete_category', category_id=category.id) }}" 
-                                               class="btn btn-sm btn-danger"
-                                               onclick="return confirm('确定要删除这个分类吗？如果分类下有文章将无法删除。')">删除</a>
+                                            <form method="POST" 
+                                                  action="{{ url_for('delete_category', category_id=category.id) }}"
+                                                  style="display: inline;"
+                                                  onsubmit="return confirm('确定要删除这个分类吗？如果分类下有文章将无法删除。')">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                                            </form>
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -109,6 +117,7 @@
             <span class="modal-close" onclick="closeEditModal()">&times;</span>
         </div>
         <form id="editForm" method="POST" class="modal-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" id="editCategoryId" name="category_id">
             <div class="form-group">
                 <label for="editName" class="form-label">分类名称 *</label>
